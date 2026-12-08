@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>SchoolTime — Головна</title>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="site-title">SchoolTime</div>
+        <nav class="nav-links">
+            <a class="wklad" href="index.html">Головна</a>
+            <a class="wklad" href="розклад.html">Розклад уроків</a>
+            <a class="wklad active" href="вчителі.html">Вчителі</a>
+            <a class="wklad" href="нотатки.html">Нотатки</a>
+        </nav>
+        </nav>
+    </header>
+     <main class="container">
+        <section class="card">
+            <h1>Розклад уроків</h1>
+            <p>Пиши тут імена своїх вчителів щоб точно не забути.</p>
+            <form id="lesson-form" class="form-box">
+                <div class="form-grid">
+                     <select name="day">
+                        <option>1клас</option>
+                        <option>2клас</option>
+                        <option>3клас</option>
+                        <option>4клас</option>
+                        <option>5клас</option>
+                        <option>6клас</option>
+                        <option>7клас</option>
+                        <option>8клас</option>
+                        <option>9клас</option>
+                        <option>10клас</option>
+                        <option>11клас</option>
+                    </select>
+                    <input type="text" name="time" placeholder="Предмет" required>
+                    <input type="text" name="subject" placeholder="Ім'я" required>
+                    <input type="text" name="room" placeholder="По батькові">
+                </div>
+                <div class="actions">
+                    <button type="submit" class="wklad secondar">Додати</button>
+                </div>
+            </form>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Предмет</th>
+                            <th>Призвище</th>
+                            <th>Ім'я</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="lessons-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <h1>Зробим тут таке ж саме як у розкладі щоб можна було як список добавляти ім'я призвеще і який це предмет</h1>
+    <script src="script.js"></script>
+</body>
+</html>
