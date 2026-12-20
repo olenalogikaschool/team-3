@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    (() => {
+      const DEFAULTS = { bgMain: "#DBC097", bgSurface: "#F7EFDA", accent: "#3498db", fontScale: 1, compact: false };
+      const hex = (v, fb) => {
+        const m = (v || "").trim().match(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+        if (!m) return fb;
+        const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+        return `#${h.toLowerCase()}`;
+      };
+      const rgb = (h) => { const c = hex(h, "#000000").slice(1); return [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16)); };
+      const mix = (a, b, w) => "#" + rgb(a).map((v, i) => Math.max(0, Math.min(255, Math.round(v + (rgb(b)[i] - v) * w))).toString(16).padStart(2, "0")).join("");
+      const isDark = (h) => { const [r, g, b] = rgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.45; };
+      try {
+        const raw = JSON.parse(localStorage.getItem("schooltime_settings") || "{}");
+        const s = {
+          bgMain: hex(raw.bgMain, DEFAULTS.bgMain),
+          bgSurface: hex(raw.bgSurface, DEFAULTS.bgSurface),
+          accent: hex(raw.accent, DEFAULTS.accent),
+          fontScale: [0.95, 1, 1.12].includes(+raw.fontScale) ? +raw.fontScale : 1,
+          compact: Boolean(raw.compact),
+        };
+        const r = document.documentElement.style, dark = isDark(s.bgSurface);
+        const mixSurf = (w) => mix(s.bgSurface, dark ? "#ffffff" : "#000000", w);
+        r.setProperty("--bg-main", s.bgMain);
+        r.setProperty("--bg-surface", s.bgSurface);
+        r.setProperty("--bg-card-inner", dark ? mix(s.bgSurface, "#ffffff", 0.11) : mix(s.bgSurface, "#ffffff", 0.72));
+        r.setProperty("--bg-table-head", mixSurf(dark ? 0.18 : 0.11));
+        r.setProperty("--border-soft", mixSurf(dark ? 0.24 : 0.18));
+        r.setProperty("--border-input", mixSurf(dark ? 0.3 : 0.25));
+        r.setProperty("--text-main", dark ? "#f3efe6" : "#221c14");
+        r.setProperty("--text-muted", dark ? "#cfc6b6" : "#4a3d2e");
+        r.setProperty("--accent", s.accent);
+        r.setProperty("--accent-hover", mix(s.accent, "#000000", 0.18));
+        r.setProperty("--accent-active", mix(s.accent, "#000000", 0.34));
+        r.setProperty("--font-scale", String(s.fontScale));
+        r.setProperty("--card-pad", s.compact ? "14px" : "20px");
+      } catch {}
+    })();
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <title>SchoolTime — Головна</title>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="site-title">SchoolTime</div>
+        <nav class="nav-links">
+            <a class="wklad active" href="index.html">Головна</a>
+            <a class="wklad" href="розклад.html">Розклад уроків</a>
+            <a class="wklad" href="вчителі.html">Вчителі</a>
+            <a class="wklad" href="нотатки.html">Нотатки</a>
+            <a class="wklad" href="книжки.html">Книжки</a>
+        </nav>
+    </header>
+    <main class="container">
+        <section class="card hero">
+            <h1>Привіт у SchoolTime</h1>
+            <p>Тут зібраний актуальний розклад уроків і контакти вчителів, щоб не шукати все по різних чатах.</p>
+            <div class="actions">
+                <a class="wklad secondary" href="розклад.html">Відкрити розклад</a>
+                <a class="wklad secondary" href="вчителі.html">Список вчителів</a>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>Розклад дзвінків</h2>
+            <p>Тут є розклад дзвінків, дивись і не запізнюйся на уроки.</p>
+            
+            <div class="schedule-grid">
+                <div class="table-wrap">
+                    <h2>Уроки які ти можеш настроїти</h2>
+                    <p style="font-size: 0.9em; opacity: 0.8; margin-bottom: 8px;">Натисни на комірку часу, щоб ввести свій розклад (наприклад, <code>08:30 – 09:15</code>).</p>
+                    <table id="custom-bells-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Час дзвінків</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td class="editable-bell" data-lesson="1" contenteditable="true"></td></tr>
+                            <tr><td>2</td><td class="editable-bell" data-lesson="2" contenteditable="true"></td></tr>
+                            <tr><td>3</td><td class="editable-bell" data-lesson="3" contenteditable="true"></td></tr>
+                            <tr><td>4</td><td class="editable-bell" data-lesson="4" contenteditable="true"></td></tr>
+                            <tr><td>5</td><td class="editable-bell" data-lesson="5" contenteditable="true"></td></tr>
+                            <tr><td>6</td><td class="editable-bell" data-lesson="6" contenteditable="true"></td></tr>
+                            <tr><td>7</td><td class="editable-bell" data-lesson="7" contenteditable="true"></td></tr>
+                            <tr><td>8</td><td class="editable-bell" data-lesson="8" contenteditable="true"></td></tr>
+                            <tr><td>9</td><td class="editable-bell" data-lesson="9" contenteditable="true"></td></tr>
+                            <tr><td>10</td><td class="editable-bell" data-lesson="10" contenteditable="true"></td></tr>
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 10px;">
+                        <button type="button" id="reset-custom-bells" class="wklad secondary">Очистити свій розклад</button>
+                    </div>
+                </div>
+                 <div class="table-wrap">
+                    <h2>Уроки по 30 хв</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Час дзвінків</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>08:00 – 08:30</td></tr>
+                            <tr><td>2</td><td>08:40 – 09:10</td></tr>
+                            <tr><td>3</td><td>09:20 – 09:50</td></tr>
+                            <tr><td>4</td><td>10:10 – 10:40</td></tr>
+                            <tr><td>5</td><td>10:50 – 11:20</td></tr>
+                            <tr><td>6</td><td>11:30 – 12:00</td></tr>
+                            <tr><td>7</td><td>12:10 – 12:40</td></tr>
+                            <tr><td>8</td><td>12:50 – 13:20</td></tr>
+                            <tr><td>9</td><td>13:30 – 14:00</td></tr>
+                            <tr><td>10</td><td>14:10 – 14:40</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-wrap">
+                    <h2>Уроки по 35 хв</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Час дзвінків</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>08:00 – 08:35</td></tr>
+                            <tr><td>2</td><td>08:45 – 09:20</td></tr>
+                            <tr><td>3</td><td>09:30 – 10:05</td></tr>
+                            <tr><td>4</td><td>10:25 – 11:00</td></tr>
+                            <tr><td>5</td><td>11:10 – 11:45</td></tr>
+                            <tr><td>6</td><td>11:55 – 12:30</td></tr>
+                            <tr><td>7</td><td>12:40 – 13:15</td></tr>
+                            <tr><td>8</td><td>13:25 – 14:00</td></tr>
+                            <tr><td>9</td><td>14:10 – 14:45</td></tr>
+                            <tr><td>10</td><td>14:55 – 15:30</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-wrap">
+                    <h2>Уроки по 40 хв</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Час дзвінків</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>08:00 – 08:40</td></tr>
+                            <tr><td>2</td><td>08:50 – 09:30</td></tr>
+                            <tr><td>3</td><td>09:40 – 10:20</td></tr>
+                            <tr><td>4</td><td>10:40 – 11:20</td></tr>
+                            <tr><td>5</td><td>11:30 – 12:10</td></tr>
+                            <tr><td>6</td><td>12:20 – 13:00</td></tr>
+                            <tr><td>7</td><td>13:10 – 13:50</td></tr>
+                            <tr><td>8</td><td>14:00 – 14:40</td></tr>
+                            <tr><td>9</td><td>14:50 – 15:30</td></tr>
+                            <tr><td>10</td><td>15:40 – 16:20</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-wrap">
+                    <h2>Уроки по 45 хв</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Час дзвінків</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>08:00 – 08:45</td></tr>
+                            <tr><td>2</td><td>08:55 – 09:40</td></tr>
+                            <tr><td>3</td><td>09:50 – 10:35</td></tr>
+                            <tr><td>4</td><td>10:55 – 11:40</td></tr>
+                            <tr><td>5</td><td>11:50 – 12:35</td></tr>
+                            <tr><td>6</td><td>12:45 – 13:30</td></tr>
+                            <tr><td>7</td><td>13:40 – 14:25</td></tr>
+                            <tr><td>8</td><td>14:35 – 15:20</td></tr>
+                            <tr><td>9</td><td>15:30 – 16:15</td></tr>
+                            <tr><td>10</td><td>16:25 – 17:10</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Швидкі нотатки</h2>
+            <div id="home-notes">
+                <p>Сюди можна додати оголошення класу або дзвінки, просто зайди в вкладку нотатки.</p>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

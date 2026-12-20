@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    (() => {
+      const DEFAULTS = { bgMain: "#DBC097", bgSurface: "#F7EFDA", accent: "#3498db", fontScale: 1, compact: false };
+      const hex = (v, fb) => {
+        const m = (v || "").trim().match(/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+        if (!m) return fb;
+        const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+        return `#${h.toLowerCase()}`;
+      };
+      const rgb = (h) => { const c = hex(h, "#000000").slice(1); return [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16)); };
+      const mix = (a, b, w) => "#" + rgb(a).map((v, i) => Math.max(0, Math.min(255, Math.round(v + (rgb(b)[i] - v) * w))).toString(16).padStart(2, "0")).join("");
+      const isDark = (h) => { const [r, g, b] = rgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.45; };
+      try {
+        const raw = JSON.parse(localStorage.getItem("schooltime_settings") || "{}");
+        const s = {
+          bgMain: hex(raw.bgMain, DEFAULTS.bgMain),
+          bgSurface: hex(raw.bgSurface, DEFAULTS.bgSurface),
+          accent: hex(raw.accent, DEFAULTS.accent),
+          fontScale: [0.95, 1, 1.12].includes(+raw.fontScale) ? +raw.fontScale : 1,
+          compact: Boolean(raw.compact),
+        };
+        const r = document.documentElement.style, dark = isDark(s.bgSurface);
+        const mixSurf = (w) => mix(s.bgSurface, dark ? "#ffffff" : "#000000", w);
+        r.setProperty("--bg-main", s.bgMain);
+        r.setProperty("--bg-surface", s.bgSurface);
+        r.setProperty("--bg-card-inner", dark ? mix(s.bgSurface, "#ffffff", 0.11) : mix(s.bgSurface, "#ffffff", 0.72));
+        r.setProperty("--bg-table-head", mixSurf(dark ? 0.18 : 0.11));
+        r.setProperty("--border-soft", mixSurf(dark ? 0.24 : 0.18));
+        r.setProperty("--border-input", mixSurf(dark ? 0.3 : 0.25));
+        r.setProperty("--text-main", dark ? "#f3efe6" : "#221c14");
+        r.setProperty("--text-muted", dark ? "#cfc6b6" : "#4a3d2e");
+        r.setProperty("--accent", s.accent);
+        r.setProperty("--accent-hover", mix(s.accent, "#000000", 0.18));
+        r.setProperty("--accent-active", mix(s.accent, "#000000", 0.34));
+        r.setProperty("--font-scale", String(s.fontScale));
+        r.setProperty("--card-pad", s.compact ? "14px" : "20px");
+      } catch {}
+    })();
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <title>SchoolTime — Вчителі</title>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="site-title">SchoolTime</div>
+        <nav class="nav-links">
+            <a class="wklad" href="index.html">Головна</a>
+            <a class="wklad" href="розклад.html">Розклад уроків</a>
+            <a class="wklad active" href="вчителі.html">Вчителі</a>
+            <a class="wklad" href="нотатки.html">Нотатки</a>
+            <a class="wklad" href="книжки.html">Книжки</a>
+        </nav>
+    </header>
+    <main class="container">
+        <section class="card">
+            <h1>Вчителі</h1>
+            <p>Пиши тут імена своїх вчителів, щоб точно не забути.</p>
+            <form id="teacher-form" class="form-box">
+                <div class="form-grid">
+                    <input type="text" name="subject" placeholder="Предмет" required>
+                    <input type="text" name="surname" placeholder="Прізвище" required>
+                    <input type="text" name="name" placeholder="Ім'я" required>
+                    <input type="text" name="room" placeholder="Кабінет / клас">
+                </div>
+                <div class="actions">
+                    <button type="submit" class="wklad secondary">Додати</button>
+                </div>
+            </form>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Предмет</th>
+                            <th>Прізвище</th>
+                            <th>Ім'я</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="teachers-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>SchoolTime — Розклад уроків</title>
+    <style>
+        /* Стилі для сітки у стилі з картинки, але повністю залежні від теми */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .table-wrap {
+            background: var(--bg-card-inner, #ffffff);
+            color: var(--text-main, #221c14);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-soft, #dcdcdc);
+        }
+        .table-wrap h2 {
+            text-align: center;
+            color: var(--text-main, #4b6b44);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: var(--bg-table-head, #f0f7ef);
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-wrap th, .table-wrap td {
+            border: 1px solid var(--border-soft, #dcdcdc);
+            padding: 6px 8px;
+            font-size: 0.9rem;
+            text-align: center;
+            color: var(--text-main, #221c14);
+        }
+        .table-wrap th {
+            background: var(--bg-table-head, #f9f9f9);
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="site-title">SchoolTime</div>
+        <nav class="nav-links">
+            <a class="wklad" href="index.html">Головна</a>
+            <a class="wklad active" href="розклад.html">Розклад уроків</a>
+            <a class="wklad" href="вчителі.html">Вчителі</a>
+            <a class="wklad" href="нотатки.html">Нотатки</a>
+            <a class="wklad" href="книжки.html">Книжки</a>
+        </nav>
+    </header>
+    <main class="container">
+        <section class="card">
+            <h1>Розклад уроків</h1>
+            <p>Додай свої уроки та час — усе збережеться в браузері.</p>
+            <form id="lesson-form" class="form-box">
+                <div class="form-grid">
+                    <select name="day">
+                        <option>Понеділок</option>
+                        <option>Вівторок</option>
+                        <option>Середа</option>
+                        <option>Четвер</option>
+                        <option>П'ятниця</option>
+                        <option>Субота</option>
+                    </select>
+                    <select name="lessonNumber">
+                        <option value="1">Урок 1</option>
+                        <option value="2">Урок 2</option>
+                        <option value="3">Урок 3</option>
+                        <option value="4">Урок 4</option>
+                        <option value="5">Урок 5</option>
+                        <option value="6">Урок 6</option>
+                        <option value="7">Урок 7</option>
+                        <option value="8">Урок 8</option>
+                        <option value="9">Урок 9</option>
+                        <option value="10">Урок 10</option>
+                    </select>
+                    <input type="text" name="subject" placeholder="Предмет" required>
+                    <input type="text" name="room" placeholder="Кабінет">
+                </div>
+                <div class="actions">
+                    <button type="submit" class="wklad secondary">Додати</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="card">
+            <h3>Це твій розклад який ти можеш міняти і створювати.</h3>
+            <div class="schedule-grid">
+                <div class="table-wrap">
+                    <h2>Понеділок</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Предмет і Кабінет</th>
+                                <th style="width: 30px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lessons-body-Понеділок"></tbody>
+                    </table>
+                </div>
+                <div class="table-wrap">
+                    <h2>Вівторок</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Предмет і Кабінет</th>
+                                <th style="width: 30px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lessons-body-Вівторок"></tbody>
+                    </table>
+                </div>
+                <div class="table-wrap">
+                    <h2>Середа</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Предмет і Кабінет</th>
+                                <th style="width: 30px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lessons-body-Середа"></tbody>
+                    </table>
+                </div>
+                <div class="table-wrap">
+                    <h2>Четвер</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Предмет і Кабінет</th>
+                                <th style="width: 30px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lessons-body-Четвер"></tbody>
+                    </table>
+                </div>
+                <div class="table-wrap">
+                    <h2>П'ятниця</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Предмет і Кабінет</th>
+                                <th style="width: 30px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lessons-body-П'ятниця"></tbody>
+                    </table>
+                </div>
+                <div class="table-wrap">
+                    <h2>Субота</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">№</th>
+                                <th>Предмет і Кабінет</th>
+                                <th style="width: 30px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lessons-body-Субота"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
